@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light only">
+<title>Casusmatrix Technology Space</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&family=Nunito+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  color-scheme: light;
+  --red:#e81a32; --red-d:#c61f1f; --red-050:#fce9e9; --red-020:#fdf5f5;
+  --ink:#111214; --ink-2:#1b1b1b; --text:#232429; --muted:#6b6c71; --line:#dedfe4; --soft:#f3f4f9;
+  --white:#fff; --green:#26a769; --yellow:#ffd23f;
+  --head:"IBM Plex Sans",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,monospace;
+  --body:"Avenir Next","Nunito Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --pad:clamp(18px,3.2vw,56px);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{background:var(--white);color:var(--text)}
+body{margin:0;font-family:var(--body);line-height:1.5;font-size:16px;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--white)}
+a{color:var(--red)}
+.px{padding-left:var(--pad);padding-right:var(--pad)}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+
+/* top bar */
+.top{background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;height:58px;border-bottom:1px solid #2a2b30}
+.brand{display:flex;align-items:center;gap:14px;font-family:var(--head)}
+.brand .mark{background:var(--red);color:#fff;font-weight:700;letter-spacing:.14em;font-size:13px;padding:6px 9px 6px 11px}
+.brand .name{font-weight:500;font-size:15px}
+.brand .name em{font-style:normal;color:#9a9ba0;margin-left:8px;font-weight:400}
+.top .who{font-size:13px;color:#adaeb3;display:flex;gap:10px;align-items:center}
+.badge{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid #3a3b40;color:#d3d4d9;padding:3px 7px}
+.badge.admin{border-color:var(--red);color:#fff;background:var(--red)}
+
+/* hero */
+.hero{position:relative;overflow:hidden;background:var(--ink);color:#fff;padding-top:clamp(48px,7vw,110px);padding-bottom:clamp(44px,6vw,90px)}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.55}
+.hero .in{position:relative;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px;align-items:end}
+.kicker{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:#adaeb3;display:flex;align-items:center;gap:10px;margin-bottom:22px}
+.kicker::before{content:"";width:34px;height:3px;background:var(--red)}
+.hero h1{font-family:var(--head);font-weight:600;font-size:clamp(46px,8.4vw,132px);line-height:.92;letter-spacing:-.035em;margin:0}
+.hero h1 .x{color:var(--red);display:inline-block;animation:spin 9s linear infinite;transform-origin:50% 56%}
+@keyframes spin{to{transform:rotate(360deg)}}
+.hero h1 .out{-webkit-text-stroke:2px #fff;color:transparent}
+.hero p.lead{font-size:clamp(16px,1.3vw,19px);color:#c9cacf;max-width:560px;margin:26px 0 0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #34353a}
+.stat{padding:18px 16px 4px 0}
+.stat b{display:block;font-family:var(--head);font-weight:600;font-size:clamp(40px,4.6vw,72px);line-height:1;letter-spacing:-.03em}
+.stat b .u{color:var(--red)}
+.stat span{font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:#9a9ba0}
+
+/* toolbar */
+.bar{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.bar .in{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:flex-end;padding-top:16px;padding-bottom:16px}
+.f label,.flabel{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.f input[type=search]{border:1px solid var(--ink);border-radius:0;padding:9px 12px;width:240px;background:#fff;color:var(--ink)}
+select{border:1px solid var(--ink);border-radius:0;padding:9px 36px 9px 12px;min-width:180px;appearance:none;cursor:pointer;color:var(--ink);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23111214' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center}
+select option{color:var(--ink);background:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--ink);background:#fff;color:var(--ink);padding:8px 12px;cursor:pointer;font-size:14px;transition:background .15s,color .15s}
+.chip:hover{border-color:var(--red);color:var(--red)}
+.chip[aria-pressed="true"]{background:var(--red);border-color:var(--red);color:#fff}
+.spacer{flex:1}
+.seg{display:inline-flex;border:1px solid var(--ink)}
+.seg button{border:none;background:#fff;color:var(--ink);padding:9px 14px;cursor:pointer;font-weight:600;font-size:14px}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+.btn{display:inline-flex;align-items:center;gap:10px;border:none;background:var(--red);color:#fff;font-weight:700;padding:11px 16px;cursor:pointer;text-decoration:none;font-size:15px}
+.btn:hover{background:var(--red-d)}
+.btn .ar{transition:transform .2s}
+.btn:hover .ar{transform:translateX(4px)}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--ink)}
+.btn.ghost:hover{border-color:var(--red);color:var(--red);background:#fff}
+.btn.dark{background:var(--ink)}
+.btn.dark:hover{background:#000}
+.linkbtn{background:none;border:none;color:var(--red);text-decoration:underline;cursor:pointer;padding:9px 0;font-size:14px}
+
+/* content */
+.content{padding-top:34px;padding-bottom:80px}
+.headline{display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:22px}
+.headline h2{font-family:var(--head);font-weight:600;font-size:clamp(26px,2.6vw,38px);letter-spacing:-.02em;margin:0;color:var(--ink)}
+.headline .cnt{font-family:var(--mono);font-size:13px;color:var(--muted)}
+.status{padding:30px;border:1px dashed var(--line);color:var(--muted);text-align:center}
+
+/* cards */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:20px}
+.card{position:relative;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column;cursor:pointer;transition:transform .22s ease,box-shadow .22s ease,border-color .22s;opacity:0;transform:translateY(14px);animation:rise .5s ease forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.card::before{content:"";position:absolute;left:-1px;right:-1px;top:-1px;height:4px;background:var(--red);transform:scaleX(.18);transform-origin:left;transition:transform .3s ease}
+.card:hover{transform:translateY(-4px);box-shadow:0 18px 40px -18px rgba(17,18,20,.35);border-color:var(--ink)}
+.card:hover::before{transform:scaleX(1)}
+.card .hd{padding:22px 22px 0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.num{font-family:var(--head);font-weight:600;font-size:54px;line-height:.9;letter-spacing:-.04em;color:var(--ink)}
+.num.o{-webkit-text-stroke:1.5px var(--ink);color:transparent}
+.setting{font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);text-align:right;max-width:190px}
+.card h3{font-family:var(--head);font-weight:600;font-size:24px;line-height:1.12;letter-spacing:-.01em;margin:18px 22px 8px;color:var(--ink)}
+.card .sub{margin:0 22px 18px;color:var(--muted);font-size:14.5px}
+.card .roles{margin:auto 22px 0;padding:14px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px}
+.rl{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rl i{width:10px;height:10px;flex:none;border:1px solid #c1c2c7}
+.rl{opacity:.55}
+.rl.on{color:var(--ink);font-weight:700;opacity:1}.rl.on i{background:var(--red);border-color:var(--red)}
+.roles-hd{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.roles-hd b{font-family:var(--head);font-size:13px;letter-spacing:0;text-transform:none;color:var(--red)}
+.ext{margin:0 22px;padding:10px 0 14px;display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;font-size:13px}
+.ext .lb{font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.ext .none{color:#adaeb3}
+.etag{font-size:12px;background:var(--yellow);color:var(--ink);padding:2px 8px;font-weight:700}
+.multi{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:#fff;padding:4px 8px}
+.card .ft{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 22px;background:var(--soft);border-top:1px solid var(--line)}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tag{font-size:12px;border:1px solid var(--ink);padding:2px 7px;color:var(--ink);background:#fff}
+.go{font-weight:700;color:var(--red);font-size:14px;white-space:nowrap}
+.card.new{border:2px dashed #c1c2c7;align-items:center;justify-content:center;min-height:300px;color:var(--muted);font-family:var(--head);font-weight:600;font-size:20px;gap:10px}
+.card.new .plus{width:64px;height:64px;background:var(--red);color:#fff;display:grid;place-items:center;font-size:38px;font-weight:400;transition:transform .3s}
+.card.new:hover .plus{transform:rotate(90deg)}
+.card.new::before{display:none}
+
+/* matrix */
+.tablewrap{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:1200px}
+th,td{padding:13px 14px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle;font-size:14px}
+thead th{font-family:var(--head);font-weight:600;font-size:13px;color:#fff;background:var(--ink);white-space:nowrap;position:sticky;top:0}
+thead tr.g th{background:#fff;color:var(--muted);font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.1em;text-transform:uppercase;border-bottom:1px solid var(--line)}
+td.first,th.first{position:sticky;left:0;background:#fff;z-index:1;box-shadow:1px 0 0 var(--line);min-width:260px}
+thead th.first{background:var(--ink);z-index:2}
+thead tr.g th.first{background:#fff}
+tbody tr{cursor:pointer;transition:background .15s}
+tbody tr:hover td{background:var(--red-020)}
+td .tt{font-family:var(--head);font-weight:600;color:var(--ink);font-size:15px}
+td .dd{display:block;font-size:12.5px;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px}
+.pill.none{color:#c1c2c7;font-weight:400}
+.ck{display:inline-grid;place-items:center;width:22px;height:22px;background:var(--red);color:#fff;font-weight:700;font-size:13px}
+td.c .ck.n{background:transparent;color:#c1c2c7;font-weight:400}
+td.c{text-align:center}
+.sq{display:inline-block;width:14px;height:14px;background:var(--red)}
+.sq.n{background:transparent;border:1px solid var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin-top:14px;font-size:13px;color:var(--muted);align-items:center}
+
+/* drawer */
+.ov{position:fixed;inset:0;background:rgba(17,18,20,.55);opacity:0;pointer-events:none;transition:opacity .25s;z-index:46}
+.ov.open{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;height:100%;width:min(1040px,100%);background:#fff;z-index:47;transform:translateX(102%);transition:transform .32s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;border-left:6px solid var(--red)}
+.drawer.open{transform:none}
+.dtop{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 24px;border-bottom:1px solid var(--line)}
+.dtop .crumb{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.x{border:none;background:none;font-size:28px;line-height:1;cursor:pointer;color:var(--ink);padding:4px 8px}
+.dbody{overflow-y:auto;flex:1}
+.dgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:100%}
+.dinfo{padding:30px 30px 50px}
+.dpdf{background:var(--soft);border-left:1px solid var(--line);display:flex;flex-direction:column;min-height:620px}
+.pages{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.pages canvas{display:block;max-width:100%;height:auto;background:#fff;box-shadow:0 6px 24px -10px rgba(17,18,20,.35)}
+.pages .msg{color:var(--muted);padding:40px 10px;text-align:center}
+.pbtns{display:flex;gap:8px;flex-wrap:wrap}
+.btn.sm{padding:8px 12px;font-size:13px}
+.viewer{position:fixed;inset:0;z-index:50;background:rgba(17,18,20,.94);display:none;flex-direction:column}
+.viewer.open{display:flex}
+.viewer .vbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 20px;color:#fff;border-bottom:1px solid #2a2b30}
+.viewer .vbar b{font-family:var(--head);font-weight:600}
+.viewer .vbar .x{color:#fff}
+.viewer .pages{padding:24px}
+.viewer .pages .msg{color:#adaeb3}
+.dpdf .pbar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted)}
+.dpdf .nopdf{flex:1;display:grid;place-items:center;color:var(--muted);padding:30px;text-align:center}
+.dinfo h2{font-family:var(--head);font-weight:600;font-size:clamp(28px,3vw,40px);line-height:1.04;letter-spacing:-.02em;margin:0 0 10px;color:var(--ink)}
+.dinfo .sub{color:var(--muted);margin:0 0 20px;font-size:16px}
+.dinfo h4{font-family:var(--mono);font-weight:500;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--red);margin:26px 0 10px}
+.q{margin:0;padding:18px 20px;background:var(--ink);color:#fff;font-family:var(--head);font-size:17px;line-height:1.45;font-style:italic;position:relative}
+.q::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--red)}
+.dirs{list-style:none;margin:0;padding:0;display:grid;gap:6px;counter-reset:d}
+.dirs li{counter-increment:d;display:flex;gap:12px;align-items:baseline;border-bottom:1px solid var(--line);padding:8px 0;font-size:15px}
+.dirs li::before{content:counter(d,decimal-leading-zero);font-family:var(--mono);font-size:12px;color:var(--red)}
+.rtab{display:grid;gap:0}
+.rrow{display:grid;grid-template-columns:140px 1fr;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.rrow b{font-family:var(--head);font-weight:600;font-size:14px;color:var(--ink)}
+.rrow p{margin:0;font-size:14px}
+.meta{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.meta div{background:var(--soft);padding:12px 14px;font-size:14px}
+.meta small{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.dact{display:flex;gap:10px;flex-wrap:wrap;margin-top:28px}
+
+/* form */
+.form{padding:28px 30px 60px;max-width:900px}
+.form h2{font-family:var(--head);font-weight:600;font-size:32px;margin:0 0 4px;color:var(--ink)}
+.form .hint{color:var(--muted);margin:0 0 22px;font-size:14px}
+.fg{margin-bottom:16px}
+.fg > label,.fg > .flabel{display:block;font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.fg input[type=text],.fg textarea{width:100%;border:1px solid var(--ink);border-radius:0;padding:10px 12px;background:#fff;color:var(--ink)}
+.fg textarea{min-height:90px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.rolegrid{display:grid;gap:8px}
+.rolegrid .r{display:grid;grid-template-columns:130px 160px 1fr;gap:10px;align-items:start}
+.rolegrid .r b{padding-top:9px;font-family:var(--head);font-weight:600;font-size:14px}
+.rolegrid select{min-width:0;width:100%}
+.rolegrid input{width:100%;border:1px solid var(--ink);padding:9px 12px;border-radius:0}
+.checks{display:flex;flex-wrap:wrap;gap:8px}
+.checks label{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--ink);padding:8px 12px;cursor:pointer;font-size:14px}
+.checks input,.chk input{accent-color:var(--red)}
+.chk{display:flex;align-items:center;gap:8px;border:1px solid var(--ink);padding:8px 12px;cursor:pointer;font-size:14px}
+.pdfbox{border:1px dashed #adaeb3;padding:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.pdfbox .cur{font-size:14px}
+.formact{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.err{color:var(--red-d);font-size:14px;font-weight:600}
+.confirm{display:none;align-items:center;gap:10px;background:var(--red-050);padding:10px 12px;font-size:14px}
+.confirm.show{display:flex}
+
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,30px);background:var(--ink);color:#fff;padding:12px 18px;font-weight:600;opacity:0;transition:all .3s;z-index:60;border-left:5px solid var(--red)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* password */
+.pwm{position:fixed;inset:0;z-index:55;background:rgba(17,18,20,.7);display:none;align-items:center;justify-content:center;padding:20px}
+.pwm.open{display:flex}
+.pwbox{position:relative;background:#fff;border-top:6px solid var(--red);width:min(420px,100%);padding:30px 28px 26px}
+.pwbox h3{font-family:var(--head);font-weight:600;font-size:26px;margin:0 0 6px;color:var(--ink)}
+.pwbox p{margin:0 0 14px;color:var(--muted);font-size:14px}
+.pwbox input{width:100%;border:1px solid var(--ink);border-radius:0;padding:11px 12px;margin-bottom:6px;font-size:16px}
+.pwbox .x{position:absolute;top:10px;right:12px}
+/* skills modal */
+.smodal{position:fixed;inset:0;z-index:45;background:rgba(17,18,20,.62);overflow-y:auto;display:none;padding:4vh 0}
+.smodal.open{display:block;animation:fade .2s ease}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.spanel{position:relative;width:min(1320px,94vw);margin:0 auto;border-top:6px solid var(--red);box-shadow:0 30px 80px -30px rgba(0,0,0,.6);animation:pop .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes pop{from{transform:translateY(18px);opacity:0}to{transform:none;opacity:1}}
+.sclose{position:absolute;top:14px;right:18px;z-index:2;font-size:32px}
+.skills{border-top:none}
+/* skills */
+.skills{background:var(--soft);border-top:1px solid var(--line);padding-top:clamp(40px,5vw,80px);padding-bottom:clamp(50px,6vw,96px)}
+.skills .kicker{color:var(--muted)}
+.skills h2.big{font-family:var(--head);font-weight:600;font-size:clamp(34px,4.6vw,68px);line-height:.98;letter-spacing:-.03em;margin:0 0 16px;color:var(--ink)}
+.skills .intro{max-width:760px;font-size:17px;margin:0 0 34px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-bottom:40px;border:1px solid var(--ink);background:#fff}
+.flow .st{padding:20px 22px;position:relative;border-right:1px solid var(--ink)}
+.flow .st:last-child{border-right:none}
+.flow .st:not(:last-child)::after{content:"→";position:absolute;right:-14px;top:50%;transform:translateY(-50%);width:26px;height:26px;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700;z-index:1}
+.flow .n{font-family:var(--mono);font-size:11px;letter-spacing:.1em;color:var(--red)}
+.flow b{display:block;font-family:var(--head);font-weight:600;font-size:19px;color:var(--ink);margin:4px 0 4px}
+.flow p{margin:0;font-size:14px;color:var(--muted)}
+.flow .st.sk{background:var(--ink);color:#fff}.flow .st.sk b{color:#fff}.flow .st.sk p{color:#c9cacf}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(420px,1fr));gap:20px;margin-bottom:34px}
+.scard{background:#fff;border:1px solid var(--line);border-top:5px solid var(--red);padding:26px 26px 22px;display:flex;flex-direction:column}
+.scard .slug{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.scard h3{font-family:var(--head);font-weight:600;font-size:28px;letter-spacing:-.01em;margin:6px 0 10px;color:var(--ink)}
+.scard .io{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:16px 0}
+.scard .io div{background:var(--soft);padding:12px 14px;font-size:14px}
+.scard .io small{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:2px}
+.prompt{border-left:4px solid var(--red);background:var(--red-020);padding:12px 14px;font-style:italic;font-size:14.5px;margin:6px 0 4px}
+.scard .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:18px}
+.how{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.how > div{background:#fff;border:1px solid var(--line);padding:24px 26px}
+.how h3{font-family:var(--head);font-weight:600;font-size:22px;margin:0 0 12px;color:var(--ink);display:flex;align-items:center;gap:10px}
+.how h3 span{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;background:var(--ink);color:#fff;padding:3px 8px}
+.how ol{margin:0;padding-left:20px}
+.how li{margin-bottom:8px}
+.note{margin-top:20px;font-size:14px;color:var(--muted)}
+.mdview{white-space:pre-wrap;font-family:var(--mono);font-size:13px;line-height:1.55;background:var(--soft);padding:20px;border:1px solid var(--line);margin:0}
+.navl{display:flex;gap:18px}
+.navl button{background:none;border:none;color:#d3d4d9;font-family:var(--head);font-weight:500;font-size:14px;cursor:pointer;padding:6px 0;border-bottom:2px solid transparent}
+.navl button:hover{color:#fff;border-bottom-color:var(--red)}
+@media (max-width:980px){.flow{grid-template-columns:1fr 1fr}.flow .st:nth-child(2){border-right:none}.flow .st:nth-child(-n+2){border-bottom:1px solid var(--ink)}.flow .st:nth-child(2)::after{display:none}.how{grid-template-columns:1fr}.sgrid{grid-template-columns:1fr}}
+footer{background:var(--ink);color:#9a9ba0;font-size:13px;padding-top:24px;padding-bottom:28px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
+
+@media (max-width:980px){
+  .hero .in{grid-template-columns:1fr}
+  .dgrid{grid-template-columns:1fr}
+  .dpdf{border-left:none;border-top:1px solid var(--line);min-height:560px}
+  .rolegrid .r{grid-template-columns:1fr 1fr}
+  .rolegrid .r input{grid-column:1/-1}
+  .two{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.card{opacity:1;transform:none}}
+</style>
+</head>
+<body>
+
+<header class="top px">
+  <div class="brand"><span class="mark">ZUYD</span><span class="name">Technology Space<em>Domein Gezondheidszorg &amp; Welzijn</em></span></div>
+  <div class="who"><nav class="navl"><button type="button" data-go="top">Casussen</button><button type="button" data-go="skills" id="navSkills" hidden>Zelf een opdracht maken</button></nav><button type="button" class="badge" id="asVisitor" hidden style="cursor:pointer;background:none">Bekijk als bezoeker</button><span class="badge" id="roleBadge">Bekijken</span></div>
+</header>
+
+<section class="hero px">
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="in">
+    <div>
+      <div class="kicker">Casusmatrix · opleidingsoverstijgend</div>
+      <h1>Zorg <span class="x">×</span><br><span class="out">techno</span>logie</h1>
+      <p class="lead">Opdrachten uit het zorgdomein. Per casus zie je welke opleidingen de opdracht raakt en de volledige opdracht als pdf.</p>
+    </div>
+    <div class="stats">
+      <div class="stat"><b id="sCases">0</b><span>casussen</span></div>
+      <div class="stat"><b id="sOpl">9</b><span>opleidingen</span></div>
+      <div class="stat"><b id="sMulti">0</b><span>multidisciplinair</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="bar">
+  <div class="in px">
+    <div class="f"><label for="q">Zoeken</label><input id="q" type="search" placeholder="Titel, doelgroep, setting…"></div>
+    <div class="f"><label for="fOpl">Opleiding</label><select id="fOpl"><option value="">Alle opleidingen</option></select></div>
+    <div class="f"><label for="fMin">Aantal opleidingen</label><select id="fMin"><option value="0">Alle casussen</option><option value="2">2 of meer</option><option value="3">3 of meer</option><option value="4">4 of meer</option></select></div>
+    <div class="f"><label for="fExt">Extern</label><select id="fExt"><option value="">Alle casussen</option><option value="ja">Met externe betrokkenheid</option><option value="nee">Zonder externe betrokkenheid</option></select></div>
+    <div class="f"><span class="flabel">Technologie</span><div class="chips" id="chips"></div></div>
+    <button class="linkbtn" id="reset" type="button">Wissen</button>
+    <div class="spacer"></div>
+    <div class="f"><span class="flabel">Weergave</span>
+      <div class="seg" role="group" aria-label="Weergave">
+        <button type="button" id="vCards" aria-pressed="true">Kaarten</button>
+        <button type="button" id="vMatrix" aria-pressed="false">Matrix</button>
+      </div>
+    </div>
+    <button class="btn" id="addBtn" type="button" hidden>+ Nieuwe casus</button>
+  </div>
+</div>
+
+<main class="content px">
+  <div class="headline"><h2 id="vTitle">Alle casussen</h2><span class="cnt" id="cnt"></span></div>
+  <div id="status" class="status">Casussen laden…</div>
+  <div id="cards" class="grid" hidden></div>
+  <div id="matrix" hidden>
+    <div class="tablewrap"><table><thead id="thead"></thead><tbody id="tbody"></tbody></table></div>
+    <div class="legend">
+      <span><span class="ck" style="width:16px;height:16px;font-size:10px;vertical-align:-3px">✓</span> de casus raakt deze opleiding</span>
+      <span><span class="sq" style="vertical-align:-2px"></span> technologie ligt voor de hand</span>
+    </div>
+  </div>
+</main>
+
+<div class="smodal" id="skillsModal" role="dialog" aria-modal="true" aria-labelledby="skillsTitle">
+<div class="spanel">
+<button class="x sclose" id="skillsX" type="button" aria-label="Sluiten">×</button>
+<section class="skills px" id="skills" hidden>
+  <div class="kicker">Skills voor Claude en ChatGPT</div>
+  <h2 class="big" id="skillsTitle">Zelf een opdracht maken</h2>
+  <p class="intro">Met twee skills maak je van een casus uit het werkveld een nieuwe opdracht in dezelfde opbouw en stijl als de opdrachten hierboven. Download ze, installeer ze in Claude of ChatGPT en geef een paar zinnen over de casus.</p>
+  <div class="flow">
+    <div class="st"><span class="n">01</span><b>Casus</b><p>Een vraag uit de praktijk, in een paar ruwe zinnen.</p></div>
+    <div class="st sk"><span class="n">02 · skill</span><b>Opdrachtomschrijving</b><p>Maakt er een uitgeschreven ontwerpopdracht van.</p></div>
+    <div class="st sk"><span class="n">03 · skill</span><b>Opdrachtblad</b><p>Zet de tekst om naar een handout van twee A4-bladen.</p></div>
+    <div class="st"><span class="n">04</span><b>Casusmatrix</b><p>Een beheerder voegt de casus en de pdf hier toe.</p></div>
+  </div>
+  <div class="sgrid" id="sgrid"></div>
+  <div class="how">
+    <div><h3><span>Claude</span> Installeren</h3><ol>
+      <li>Klik op <b>Download voor Claude</b>. Je krijgt een zip met de skill-map.</li>
+      <li>Ga in Claude naar de instellingen en upload de zip bij <b>Skills</b>. Pak de zip niet uit.</li>
+      <li>Zet de skill aan. Claude gebruikt hem vanzelf als je vraag erbij past, of je noemt hem bij naam.</li>
+      <li>Plak je casus, bijvoorbeeld met de voorbeeldvraag hierboven.</li>
+    </ol></div>
+    <div><h3><span>ChatGPT</span> Installeren</h3><ol>
+      <li>Klik op <b>Download voor ChatGPT</b> en pak de zip uit.</li>
+      <li>Maak een eigen GPT of een project aan.</li>
+      <li>Plak de inhoud van <code>instructies.md</code> in het veld voor instructies. Met <b>Kopieer instructies</b> heb je die meteen op je klembord.</li>
+      <li>Upload bij het opdrachtblad ook de voorbeeldbladen en het logo als kennisbestanden. ChatGPT levert het blad als HTML-bestand op: open het in je browser en bewaar het als pdf.</li>
+    </ol></div>
+  </div>
+  <p class="note" id="skillNote">In elk pakket zit ook een LEESMIJ met deze toelichting.</p>
+</section>
+</div>
+</div>
+
+<footer class="px"><span>Technology Space · Zuyd Hogeschool, Heerlen</span><span id="footNote">Alleen beheerders kunnen casussen wijzigen</span></footer>
+
+<div class="ov" id="ov"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-label="Casus">
+  <div class="dtop"><span class="crumb" id="crumb">Casus</span><button class="x" id="xBtn" aria-label="Sluiten">×</button></div>
+  <div class="dbody" id="dbody"></div>
+</aside>
+<div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Pdf bekijken">
+  <div class="vbar"><b id="vName">Opdracht</b><div class="pbtns"><button class="btn sm" id="vDl" type="button" hidden>Downloaden</button><button class="x" id="vX" aria-label="Sluiten">×</button></div></div>
+  <div class="pages" id="vPages"></div>
+</div>
+<div class="pwm" id="pwm" role="dialog" aria-modal="true" aria-labelledby="pwT">
+  <form class="pwbox" id="pwForm" novalidate>
+    <button class="x" type="button" id="pwX" aria-label="Sluiten">×</button>
+    <span class="kicker" style="color:var(--muted);margin-bottom:12px">Beheer</span>
+    <h3 id="pwT">Wachtwoord beheerder</h3>
+    <p>Voer het wachtwoord in om casussen toe te voegen en te bewerken.</p>
+    <input type="password" id="pwIn" autocomplete="current-password" aria-label="Wachtwoord">
+    <p class="err" id="pwErr" aria-live="polite"></p>
+    <button class="btn" type="submit">Inloggen <span class="ar">→</span></button>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const API = "/api";
+let token = "";
+try { token = sessionStorage.getItem("cm-token") || ""; } catch(e){}
+const authH = () => token ? { Authorization: "Bearer " + token } : {};
+const pdfUrl = id => String(id).startsWith("blob:") ? API + "/pdf/" + encodeURIComponent(String(id).slice(5)) : "/pdfs/" + encodeURIComponent(id);
+function expired(){ token = ""; try { sessionStorage.removeItem("cm-token"); } catch(e){} pwOk = false; setAdminView(false); toast("Je bent uitgelogd. Log opnieuw in."); }
+async function api(path, opts = {}){
+  const r = await fetch(API + path, { ...opts, headers: { ...(opts.headers||{}), ...authH() } });
+  if (r.status === 401 && token){ expired(); throw { code: "invalid_argument" }; }
+  if (!r.ok){ let m = ""; try { m = (await r.json()).error; } catch(e){} throw { code: "http", message: m || ("Fout " + r.status) }; }
+  return r.headers.get("content-type")?.includes("json") ? r.json() : r.arrayBuffer();
+}
+const OPL = ["Verpleegkunde","Fysiotherapie","Ergotherapie","Logopedie","Biometrie","Vaktherapie","Verloskunde","Social Work","Master Gezondheidsinnovatie"];
+const OPL_ALIAS = {"Zorgtechnologie":"Master Gezondheidsinnovatie"};
+const extOf = c => (Array.isArray(c.extern) ? c.extern : []).filter(Boolean);
+const opsOf = c => (Array.isArray(c.opleidingen) ? c.opleidingen : Object.keys(c.roles||{})).map(o => OPL_ALIAS[o] || o).filter(o => OPL.includes(o));
+const TECH = [
+  {k:"sensoren",l:"Sensoren & meten",s:"Sensoren"},
+  {k:"feedback",l:"Interactieve feedback",s:"Feedback"},
+  {k:"simulatie",l:"Simulatie & scenario-aansturing",s:"Simulatie"},
+  {k:"communicatie",l:"Communicatie & spraak",s:"Communicatie"},
+  {k:"product",l:"Fysiek product / hulpmiddel",s:"Fysiek product"},
+  {k:"data",l:"Data & analyse",s:"Data"},
+  {k:"vr",l:"VR & 360°",s:"VR"},
+  {k:"robot",l:"Robotica",s:"Robotica"}
+];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+
+let db = null, assets = null, user = null, canEdit = false, realCanEdit = false, downloads = {save: async () => { throw {code:"unavailable"}; }};
+let cases = [];
+const st = {q:"", opl:"", min:0, ext:"", tech:new Set(), view:"cards"};
+try { const v = localStorage.getItem("cm-view"); if (v === "matrix" || v === "cards") st.view = v; } catch(e){}
+
+/* ---------- hero canvas ---------- */
+(function fx(){
+  const c = $("fx"), ctx = c.getContext("2d");
+  let w, h, pts = [];
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  function size(){
+    const r = c.getBoundingClientRect(), d = devicePixelRatio || 1;
+    w = r.width; h = r.height; c.width = w*d; c.height = h*d; ctx.setTransform(d,0,0,d,0,0);
+    const n = Math.min(70, Math.round(w*h/16000));
+    pts = Array.from({length:n}, () => ({x:Math.random()*w, y:Math.random()*h, vx:(Math.random()-.5)*.3, vy:(Math.random()-.5)*.3, r:Math.random()<.18}));
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    ctx.strokeStyle = "rgba(255,255,255,.05)"; ctx.lineWidth = 1;
+    for (let x = 0; x < w; x += 48){ ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 48){ ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(w,y); ctx.stroke(); }
+    for (const p of pts){ p.x += p.vx; p.y += p.vy; if (p.x<0||p.x>w) p.vx*=-1; if (p.y<0||p.y>h) p.vy*=-1; }
+    for (let i=0;i<pts.length;i++) for (let j=i+1;j<pts.length;j++){
+      const a=pts[i], b=pts[j], d=Math.hypot(a.x-b.x,a.y-b.y);
+      if (d<130){ ctx.strokeStyle = (a.r||b.r) ? `rgba(232,26,50,${.5*(1-d/130)})` : `rgba(255,255,255,${.16*(1-d/130)})`; ctx.beginPath(); ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y); ctx.stroke(); }
+    }
+    for (const p of pts){ ctx.fillStyle = p.r ? "#e81a32" : "rgba(255,255,255,.55)"; ctx.fillRect(p.x-2,p.y-2,4,4); }
+    if (!reduce) requestAnimationFrame(draw);
+  }
+  size(); addEventListener("resize", size); draw();
+})();
+
+/* ---------- controls ---------- */
+OPL.forEach(o => $("fOpl").insertAdjacentHTML("beforeend", `<option>${o}</option>`));
+TECH.forEach(t => {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "chip"; b.textContent = t.s; b.title = t.l; b.setAttribute("aria-pressed","false");
+  b.onclick = () => { st.tech.has(t.k) ? st.tech.delete(t.k) : st.tech.add(t.k); b.setAttribute("aria-pressed", st.tech.has(t.k)); render(); };
+  $("chips").appendChild(b);
+});
+$("q").oninput = e => { st.q = e.target.value.trim().toLowerCase(); render(); };
+$("fOpl").onchange = e => { st.opl = e.target.value; render(); };
+$("fMin").onchange = e => { st.min = +e.target.value; render(); };
+$("fExt").onchange = e => { st.ext = e.target.value; render(); };
+$("reset").onclick = () => {
+  st.q=""; st.opl=""; st.min=0; st.ext=""; $("fExt").value=""; st.tech.clear();
+  $("q").value=""; $("fOpl").value=""; $("fMin").value="0";
+  document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed","false")); render();
+};
+function setView(v){
+  st.view = v; try{ localStorage.setItem("cm-view", v); }catch(e){}
+  $("vCards").setAttribute("aria-pressed", v==="cards"); $("vMatrix").setAttribute("aria-pressed", v==="matrix"); render();
+}
+$("vCards").onclick = () => setView("cards");
+$("vMatrix").onclick = () => setView("matrix");
+$("addBtn").onclick = () => openForm(null);
+
+/* ---------- helpers ---------- */
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove("show"),2600); }
+function matches(c){
+  if (st.q){
+    const hay = [c.title,c.sub,c.doel,c.setting,c.question,...extOf(c)].join(" ").toLowerCase();
+    if (!hay.includes(st.q)) return false;
+  }
+  const ops = opsOf(c);
+  if (st.opl && !ops.includes(st.opl)) return false;
+  if (st.min && ops.length < st.min) return false;
+  if (st.ext === "ja" && !extOf(c).length) return false;
+  if (st.ext === "nee" && extOf(c).length) return false;
+  for (const k of st.tech) if (!(c.tech||[]).includes(k)) return false;
+  return true;
+}
+function countUp(el, to, suffix){
+  const start = performance.now(), from = 0, dur = 900;
+  (function step(t){ const p = Math.min(1,(t-start)/dur), v = Math.round(from+(to-from)*(1-Math.pow(1-p,3)));
+    el.innerHTML = v + (suffix ? `<span class="u">${suffix}</span>` : ""); if (p<1) requestAnimationFrame(step); })(start);
+}
+let lastStats = "";
+function stats(){
+  const multi = cases.filter(c => opsOf(c).length >= 2).length;
+  const key = cases.length+"/"+multi; if (key === lastStats) return; lastStats = key;
+  countUp($("sCases"), cases.length); countUp($("sOpl"), OPL.length); countUp($("sMulti"), multi);
+}
+
+/* ---------- render ---------- */
+function render(){
+  stats();
+  const list = cases.filter(matches);
+  $("cnt").textContent = `${list.length} van ${cases.length} casussen`;
+  $("vTitle").textContent = st.view === "cards" ? "Alle casussen" : "De matrix";
+  if (!db) return;
+  $("status").hidden = !!cases.length || canEdit;
+  if (!cases.length && !canEdit){ $("status").textContent = "Er staan nog geen casussen in."; }
+  $("cards").hidden = st.view !== "cards";
+  $("matrix").hidden = st.view !== "matrix";
+  if (st.view === "cards") renderCards(list); else renderMatrix(list);
+}
+function renderCards(list){
+  const html = list.map((c,i) => {
+    const n = cases.indexOf(c)+1;
+    const ops = opsOf(c);
+    const roles = `<div class="roles-hd"><span>Raakt de opleiding</span><b>${ops.length ? ops.length + " van " + OPL.length : "nog in te vullen"}</b></div>` +
+      OPL.map(o => `<span class="rl ${ops.includes(o)?"on":""}"><i></i>${esc(o)}</span>`).join("");
+    const tags = TECH.filter(t => (c.tech||[]).includes(t.k)).map(t => `<span class="tag">${esc(t.s)}</span>`).join("");
+    return `<article class="card" tabindex="0" data-id="${esc(c.id)}" style="animation-delay:${i*60}ms">
+      <div class="hd"><span class="num ${n%2?"":"o"}">${pad(n)}</span><span class="setting">${esc(c.setting)}</span></div>
+      <h3>${esc(c.title)}</h3>
+      <p class="sub">${esc(c.sub)}</p>
+      <div class="roles">${roles}</div>
+      <div class="ext"><span class="lb">Extern</span>${extOf(c).length ? extOf(c).map(e => `<span class="etag">${esc(e)}</span>`).join("") : `<span class="none">nog geen externe partner</span>`}</div>
+      <div class="ft"><div class="tags">${tags}</div><span class="go">Bekijk →</span></div>
+    </article>`;
+  }).join("");
+  const add = canEdit ? `<button type="button" class="card new" id="newCard" style="animation-delay:${list.length*60}ms"><span class="plus">+</span>Nieuwe casus toevoegen</button>` : "";
+  $("cards").innerHTML = html + add || `<div class="status">Geen casussen bij deze filters.</div>`;
+  if (!list.length && !canEdit) $("cards").innerHTML = `<div class="status">Geen casussen bij deze filters.</div>`;
+  $("cards").querySelectorAll(".card[data-id]").forEach(el => {
+    el.onclick = () => openCase(el.dataset.id);
+    el.onkeydown = e => { if (e.key==="Enter"||e.key===" "){ e.preventDefault(); openCase(el.dataset.id); } };
+  });
+  const nc = $("newCard"); if (nc) nc.onclick = () => openForm(null);
+}
+function renderMatrix(list){
+  $("thead").innerHTML = `<tr class="g"><th class="first"></th><th colspan="${OPL.length+1}">Raakt de opleiding</th><th>Extern</th><th colspan="${TECH.length}">Technologie</th><th></th></tr>
+    <tr><th class="first">Casus</th>${OPL.map(o=>`<th class="c">${o}</th>`).join("")}<th class="c">Totaal</th><th>Externe betrokkenheid</th>${TECH.map(t=>`<th class="c" title="${esc(t.l)}">${t.s}</th>`).join("")}<th>Pdf</th></tr>`;
+  $("tbody").innerHTML = list.length ? list.map(c => `<tr data-id="${esc(c.id)}" tabindex="0">
+      <td class="first"><span class="tt">${esc(c.title)}</span><span class="dd">${esc(c.doel)}</span></td>
+      ${OPL.map(o => `<td class="c">${opsOf(c).includes(o) ? `<span class="ck">✓</span>` : `<span class="ck n">–</span>`}</td>`).join("")}
+      <td class="c"><b>${opsOf(c).length}</b></td>
+      <td style="min-width:200px">${extOf(c).length ? extOf(c).map(e => `<span class="etag" style="display:inline-block;margin:2px 4px 2px 0">${esc(e)}</span>`).join("") : `<span class="pill none">–</span>`}</td>
+      ${TECH.map(t => `<td class="c"><span class="sq ${(c.tech||[]).includes(t.k)?"":"n"}"></span></td>`).join("")}
+      <td>${c.pdfId?`<button type="button" class="linkbtn" data-pdf="${esc(c.id)}">Bekijk pdf</button>`:"–"}</td>
+    </tr>`).join("") : `<tr><td colspan="${4+OPL.length+TECH.length}" style="text-align:center;color:var(--muted);padding:30px">Geen casussen bij deze filters.</td></tr>`;
+  $("tbody").querySelectorAll("tr[data-id]").forEach(tr => {
+    tr.onclick = () => openCase(tr.dataset.id);
+    tr.onkeydown = e => { if (e.key==="Enter"){ openCase(tr.dataset.id); } };
+  });
+  $("tbody").querySelectorAll("button[data-pdf]").forEach(b => {
+    b.onclick = e => { e.stopPropagation(); const c = cases.find(x => x.id === b.dataset.pdf); if (c) openViewer(c); };
+  });
+}
+
+/* ---------- drawer ---------- */
+let lastFocus = null;
+function openDrawer(){ lastFocus = document.activeElement; $("drawer").classList.add("open"); $("ov").classList.add("open"); $("dbody").scrollTop = 0; setTimeout(()=>$("xBtn").focus(), 50); }
+function closeDrawer(){ $("drawer").classList.remove("open"); $("ov").classList.remove("open"); if (lastFocus && lastFocus.focus) lastFocus.focus(); }
+$("xBtn").onclick = closeDrawer; $("ov").onclick = closeDrawer;
+document.addEventListener("keydown", e => {
+  if (e.key !== "Escape") return;
+  if ($("pwm").classList.contains("open")){ closePw(); return; }
+  if ($("viewer").classList.contains("open")) closeViewer();
+  else if ($("drawer").classList.contains("open")) closeDrawer();
+  else if ($("skillsModal").classList.contains("open")) closeSkills();
+});
+
+function openCase(id){
+  const c = cases.find(x => x.id === id); if (!c) return;
+  const n = cases.indexOf(c)+1;
+  $("crumb").textContent = `Casus ${pad(n)}`;
+  const ops = opsOf(c);
+  const roleRows = ops.map(o => `<div class="rrow"><b>${esc(o)}</b><p>${esc((c.roleText||{})[o]||"")}</p></div>`).join("");
+  const tags = TECH.filter(t => (c.tech||[]).includes(t.k)).map(t => `<span class="tag">${esc(t.l)}</span>`).join("");
+  const pdf = c.pdfId
+    ? `<div class="pbar"><span>${esc(c.pdfName||"Opdracht.pdf")}</span><div class="pbtns"><button class="btn sm" type="button" id="pFull">Groot bekijken <span class="ar">→</span></button>${downloads ? `<button class="btn ghost sm" type="button" id="pDl">Downloaden</button>` : ""}</div></div><div class="pages" id="pPages"><div class="msg">Pdf laden…</div></div>`
+    : `<div class="nopdf">Bij deze casus is nog geen pdf toegevoegd.</div>`;
+  $("dbody").innerHTML = `<div class="dgrid">
+    <div class="dinfo">
+      <h2>${esc(c.title)}</h2>
+      <p class="sub">${esc(c.sub)}</p>
+      <h4>${esc(c.qLabel || "De ontwerpvraag")}</h4>
+      <p class="q">${esc(c.question)}</p>
+      ${(c.dirs||[]).length ? `<h4>${esc(c.dirLabel||"Mogelijke richtingen")}</h4><ol class="dirs">${c.dirs.map(d=>`<li>${esc(d)}</li>`).join("")}</ol>` : ""}
+      <h4>Raakt de opleiding ${ops.length >= 2 ? `<span class="multi" style="margin-left:8px">${ops.length} disciplines</span>` : ""}</h4>
+      <div class="rtab">${roleRows || `<p style="color:var(--muted);margin:0">Nog in te vullen.</p>`}</div>
+      <h4>Externe betrokkenheid</h4>
+      ${extOf(c).length ? `<div class="tags">${extOf(c).map(e => `<span class="etag">${esc(e)}</span>`).join("")}</div>` : `<p style="color:var(--muted);margin:0">Nog geen externe partner.</p>`}
+      <h4>Context</h4>
+      <div class="meta"><div><small>Doelgroep</small>${esc(c.doel)||"–"}</div><div><small>Setting</small>${esc(c.setting)||"–"}</div></div>
+      ${tags ? `<h4>Technologie</h4><div class="tags">${tags}</div>` : ""}
+      ${canEdit ? `<div class="dact"><button class="btn dark" id="editBtn" type="button">Casus bewerken</button></div>` : ""}
+    </div>
+    <div class="dpdf">${pdf}</div>
+  </div>`;
+  const eb = $("editBtn"); if (eb) eb.onclick = () => openForm(c.id);
+  if (c.pdfId){
+    $("pFull").onclick = () => openViewer(c);
+    const dl = $("pDl"); if (dl) dl.onclick = () => downloadPdf(c);
+  }
+  if (!$("drawer").classList.contains("open")) openDrawer();
+  if (c.pdfId) renderPdf($("pPages"), c.pdfId);
+}
+
+/* ---------- pdf ---------- */
+const pdfCache = new Map();
+async function getPdfBytes(id){
+  if (!pdfCache.has(id)){
+    pdfCache.set(id, fetch(pdfUrl(id)).then(r => { if (!r.ok) throw new Error("http " + r.status); return r.arrayBuffer(); })
+      .catch(e => { pdfCache.delete(id); throw e; }));
+  }
+  return pdfCache.get(id);
+}
+let renderToken = 0;
+async function renderPdf(box, id){
+  const my = ++renderToken;
+  box.innerHTML = `<div class="msg">Pdf laden…</div>`;
+  if (!window.pdfjsLib){ box.innerHTML = `<div class="msg">De pdf-viewer kon niet laden.</div>`; return; }
+  try {
+    const buf = await getPdfBytes(id);
+    const doc = await pdfjsLib.getDocument({data: new Uint8Array(buf.slice(0))}).promise;
+    if (my !== renderToken && !box.isConnected) return;
+    box.innerHTML = "";
+    const width = Math.max(280, box.clientWidth - 32);
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    for (let i = 1; i <= doc.numPages; i++){
+      if (!box.isConnected) return;
+      const page = await doc.getPage(i);
+      const base = page.getViewport({scale:1});
+      const vp = page.getViewport({scale: (width / base.width) * dpr});
+      const cv = document.createElement("canvas");
+      cv.width = vp.width; cv.height = vp.height; cv.style.width = width + "px";
+      cv.setAttribute("aria-label", `Pagina ${i} van ${doc.numPages}`);
+      box.appendChild(cv);
+      await page.render({canvasContext: cv.getContext("2d"), viewport: vp}).promise;
+    }
+  } catch(e){
+    box.innerHTML = `<div class="msg">De pdf kon niet worden geopend.</div>`;
+  }
+}
+function openViewer(c){
+  $("vName").textContent = c.pdfName || c.title;
+  $("vDl").hidden = !downloads; $("vDl").onclick = () => downloadPdf(c);
+  $("viewer").classList.add("open");
+  $("vX").focus();
+  renderPdf($("vPages"), c.pdfId);
+}
+function closeViewer(){ $("viewer").classList.remove("open"); $("vPages").innerHTML = ""; }
+$("vX").onclick = closeViewer;
+async function downloadPdf(c){
+  if (!downloads) return;
+  try {
+    const buf = await getPdfBytes(c.pdfId);
+    const name = (c.pdfName || c.title || "opdracht").replace(/\.pdf$/i, "") + ".pdf";
+    await downloads.save({filename: name, data: new Blob([buf])});
+  } catch(e){
+    if (e && e.code === "declined") return;
+    toast("Downloaden lukt hier niet");
+  }
+}
+
+/* ---------- editor (beheerders) ---------- */
+function slugify(s){ return (s||"casus").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60) || "casus"; }
+function openForm(id){
+  if (!canEdit) return;
+  const c = id ? cases.find(x => x.id === id) : null;
+  const v = c || {title:"",sub:"",question:"",dirLabel:"Mogelijke richtingen",dirs:[],doel:"",setting:"",opleidingen:[],roleText:{},extern:[],tech:[],pdfId:"",pdfName:""};
+  let pdf = {id:v.pdfId||"", name:v.pdfName||""};
+  $("crumb").textContent = c ? "Casus bewerken" : "Nieuwe casus";
+  $("dbody").innerHTML = `<form class="form" id="frm" novalidate>
+    <h2>${c ? "Casus bewerken" : "Nieuwe casus"}</h2>
+    <p class="hint">Wijzigingen zijn direct zichtbaar voor iedereen die de pagina opent.</p>
+    <div class="fg"><label for="fT">Titel</label><input type="text" id="fT" value="${esc(v.title)}" required></div>
+    <div class="fg"><label for="fS">Ondertitel</label><input type="text" id="fS" value="${esc(v.sub)}"></div>
+    <div class="two">
+      <div class="fg"><label for="fQL">Kop boven de vraag</label><input type="text" id="fQL" value="${esc(v.qLabel || "De ontwerpvraag")}"></div>
+      <div></div>
+    </div>
+    <div class="fg"><label for="fQ">Ontwerpvraag / opdrachtvraag</label><textarea id="fQ">${esc(v.question)}</textarea></div>
+    <div class="two">
+      <div class="fg"><label for="fDL">Kop boven de richtingen</label><input type="text" id="fDL" value="${esc(v.dirLabel)}"></div>
+      <div class="fg"><label for="fD">Richtingen of deelvragen (één per regel)</label><textarea id="fD" style="min-height:70px">${esc((v.dirs||[]).join("\n"))}</textarea></div>
+    </div>
+    <div class="two">
+      <div class="fg"><label for="fDo">Doelgroep</label><input type="text" id="fDo" value="${esc(v.doel)}"></div>
+      <div class="fg"><label for="fSe">Setting</label><input type="text" id="fSe" value="${esc(v.setting)}"></div>
+    </div>
+    <div class="fg"><span class="flabel">Raakt de opleiding (en wat die opleiding inbrengt)</span>
+      <div class="rolegrid">${OPL.map((o,i) => `<div class="r"><b>${o}</b>
+        <label class="chk"><input type="checkbox" id="ro${i}" ${opsOf(v).includes(o)?"checked":""}> Raakt deze opleiding</label>
+        <input type="text" id="rt${i}" placeholder="Wat brengt ${o} in? (optioneel)" value="${esc((v.roleText||{})[o])}" aria-label="Toelichting ${o}"></div>`).join("")}</div>
+    </div>
+    <div class="fg"><label for="fEx">Externe betrokkenheid (één partner per regel, bijv. zorginstelling, bedrijf, ervaringsdeskundige)</label><textarea id="fEx" style="min-height:70px">${esc(extOf(v).join("\n"))}</textarea></div>
+    <div class="fg"><span class="flabel">Technologie</span>
+      <div class="checks">${TECH.map(t => `<label><input type="checkbox" value="${t.k}" ${(v.tech||[]).includes(t.k)?"checked":""}> ${t.l}</label>`).join("")}</div>
+    </div>
+    <div class="fg"><span class="flabel">Opdracht-pdf</span>
+      <div class="pdfbox"><span class="cur" id="pdfCur"></span>
+        <label class="btn ghost" style="cursor:pointer">Pdf kiezen<input type="file" id="pdfIn" accept="application/pdf" hidden></label>
+        <button type="button" class="linkbtn" id="pdfRm">Pdf weghalen</button>
+      </div>
+    </div>
+    <div class="formact">
+      <button class="btn" type="submit" id="saveBtn">Opslaan <span class="ar">→</span></button>
+      <button class="btn ghost" type="button" id="cancelBtn">Annuleren</button>
+      <span class="spacer"></span>
+      ${c ? `<button class="linkbtn" type="button" id="delBtn">Casus verwijderen</button>` : ""}
+      <span class="err" id="ferr"></span>
+    </div>
+    ${c ? `<div class="confirm" id="conf"><span>Deze casus definitief verwijderen? Dit kan niet ongedaan worden.</span><button class="btn" type="button" id="delYes">Ja, verwijderen</button><button class="btn ghost" type="button" id="delNo">Nee</button></div>` : ""}
+  </form>`;
+  const showPdf = () => { $("pdfCur").textContent = pdf.id ? (pdf.name || "Opdracht.pdf") : "Nog geen pdf"; $("pdfRm").hidden = !pdf.id; };
+  showPdf();
+  $("pdfIn").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    if (!assets){ $("ferr").textContent = "Uploaden kan hier niet."; return; }
+    if (f.type !== "application/pdf"){ $("ferr").textContent = "Kies een pdf-bestand."; return; }
+    if (f.size > 20*1024*1024){ $("ferr").textContent = "De pdf is groter dan 20 MB."; return; }
+    $("pdfCur").textContent = "Uploaden…"; $("ferr").textContent = "";
+    try { const r = await assets.upload(f); pdf = {id:r.id, name:f.name}; showPdf(); }
+    catch(err){ $("ferr").textContent = (err && err.message) || "Uploaden is mislukt."; showPdf(); }
+  };
+  $("pdfRm").onclick = () => { pdf = {id:"",name:""}; showPdf(); };
+  $("cancelBtn").onclick = () => c ? openCase(c.id) : closeDrawer();
+  if (c){
+    $("delBtn").onclick = () => $("conf").classList.add("show");
+    $("delNo").onclick = () => $("conf").classList.remove("show");
+    $("delYes").onclick = async () => {
+      try { await db.doc("cases/"+c.id).delete(); toast("Casus verwijderd"); closeDrawer(); }
+      catch(err){ $("ferr").textContent = "Verwijderen is mislukt."; }
+    };
+  }
+  $("frm").onsubmit = async e => {
+    e.preventDefault();
+    const title = $("fT").value.trim();
+    if (!title){ $("ferr").textContent = "Geef de casus een titel."; $("fT").focus(); return; }
+    const opleidingen = [], roleText = {};
+    OPL.forEach((o,i) => { const on = $("ro"+i).checked, t = $("rt"+i).value.trim(); if (on){ opleidingen.push(o); if (t) roleText[o] = t; } });
+    const data = {
+      order: c ? (c.order ?? cases.length) : (Math.max(0, ...cases.map(x => x.order||0)) + 1),
+      title, sub:$("fS").value.trim(), question:$("fQ").value.trim(), qLabel:$("fQL").value.trim() || "De ontwerpvraag",
+      dirLabel:$("fDL").value.trim() || "Mogelijke richtingen",
+      dirs:$("fD").value.split("\n").map(s=>s.trim()).filter(Boolean),
+      doel:$("fDo").value.trim(), setting:$("fSe").value.trim(),
+      opleidingen, roleText,
+      extern:$("fEx").value.split("\n").map(x=>x.trim()).filter(Boolean),
+      tech:[...document.querySelectorAll(".checks input:checked")].map(x=>x.value),
+      pdfId:pdf.id, pdfName:pdf.name, updatedAt:new Date().toISOString()
+    };
+    $("saveBtn").disabled = true; $("ferr").textContent = "";
+    try {
+      const id2 = c ? c.id : slugify(title) + "-" + Math.random().toString(36).slice(2,6);
+      await db.doc("cases/"+id2).set(data);
+      toast(c ? "Casus opgeslagen" : "Casus toegevoegd");
+      pendingOpen = id2;
+      const local = cases.find(x => x.id === id2); if (local) openCase(id2);
+    } catch(err){
+      $("saveBtn").disabled = false;
+      $("ferr").textContent = err && err.code === "invalid_argument" ? "Je hebt geen rechten om dit op te slaan." : "Opslaan is mislukt. Probeer het opnieuw.";
+    }
+  };
+  if (!$("drawer").classList.contains("open")) openDrawer();
+  setTimeout(()=>$("fT").focus(), 80);
+}
+let pendingOpen = null;
+let pwOk = !!token;
+function openPw(){ $("pwErr").textContent = ""; $("pwIn").value = ""; $("pwm").classList.add("open"); setTimeout(() => $("pwIn").focus(), 30); }
+function closePw(){ $("pwm").classList.remove("open"); }
+$("pwX").onclick = closePw;
+$("pwm").onclick = e => { if (e.target === $("pwm")) closePw(); };
+$("pwForm").onsubmit = async e => {
+  e.preventDefault();
+  $("pwErr").textContent = "";
+  try {
+    const r = await fetch(API + "/login", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ password: $("pwIn").value }) });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || !d.token){ $("pwErr").textContent = r.status === 401 ? "Dat wachtwoord klopt niet." : (d.error || "Inloggen lukt nu niet."); $("pwIn").select(); return; }
+    token = d.token; try { sessionStorage.setItem("cm-token", token); } catch(err){}
+    pwOk = true; closePw(); setAdminView(true); toast("Ingelogd als beheerder");
+  } catch(err){ $("pwErr").textContent = "Inloggen lukt nu niet."; }
+};
+function setAdminView(on){
+  canEdit = realCanEdit && on && pwOk;
+  $("addBtn").hidden = !canEdit;
+  $("skills").hidden = !canEdit; $("navSkills").hidden = !canEdit;
+  if (!canEdit && $("skillsModal").classList.contains("open")) closeSkills();
+  $("roleBadge").textContent = canEdit ? "Beheerder" : "Bekijken";
+  $("roleBadge").classList.toggle("admin", canEdit);
+  $("asVisitor").textContent = canEdit ? "Uitloggen" : "Beheerder";
+  $("footNote").textContent = canEdit ? "Je bent beheerder: je kunt casussen toevoegen, bewerken en verwijderen"
+    : "Alleen beheerders kunnen casussen wijzigen";
+  if ($("drawer").classList.contains("open")) closeDrawer();
+  render();
+}
+
+/* ---------- skills ---------- */
+const A = {
+  omsSkill:"omschrijving-SKILL.md", bladSkill:"blad-SKILL.md",
+  omsGpt:"omschrijving-chatgpt.md", bladGpt:"blad-chatgpt.md",
+  leesmij:"LEESMIJ.md",
+  vb1:"voorbeeld-blad1.txt", vb2:"voorbeeld-blad2.txt", vb3:"voorbeeld-blad2-met-doodle-rij.txt",
+  logo:"zuyd-logo.png"
+};
+const SKILLS = [
+  {slug:"zuyd-opdrachtomschrijving", name:"Opdrachtomschrijving",
+   what:"Zet een korte, ruwe casus om naar een professionele ontwerpopdracht met een vaste opbouw: Achtergrond & Context, Het Probleem, De Ontwerpvraag, twee richtingen plus vrije keuze, en Randvoorwaarden. Noemt bewust geen technologie, zodat studenten die zelf kiezen.",
+   inp:"Een paar zinnen over de casus", out:"Uitgeschreven opdrachttekst",
+   prompt:"Maak een opdracht van deze casus: ouderen in het verpleeghuis vergeten te drinken; verpleegkunde zoekt iets wat ze daar op een prettige manier aan herinnert.",
+   claude:[["SKILL.md","omsSkill"],["LEESMIJ.md","leesmij"]],
+   gpt:[["instructies.md","omsGpt"],["LEESMIJ.md","leesmij"]], gptMain:"omsGpt"},
+  {slug:"zuyd-opdrachtblad", name:"Opdrachtblad",
+   what:"Maakt van een uitgeschreven opdracht een uitdeelbare handout in schetsboekstijl van maximaal twee A4-bladen, met het Zuyd-logo, een opdrachtgever-kaartje, doodles, richtingen en randvoorwaarden. Zo zien alle opdrachten er hetzelfde uit.",
+   inp:"De opdrachttekst", out:"Opdrachtblad (2 A4) om als pdf te bewaren",
+   prompt:"Maak hier een opdrachtblad van in dezelfde stijl als de andere opdrachten.",
+   claude:[["SKILL.md","bladSkill"],["assets/voorbeeld-blad1.dc.html","vb1"],["assets/voorbeeld-blad2.dc.html","vb2"],["assets/voorbeeld-blad2-met-doodle-rij.dc.html","vb3"],["assets/zuyd-logo.png","logo"],["LEESMIJ.md","leesmij"]],
+   gpt:[["instructies.md","bladGpt"],["voorbeeld-blad1.txt","vb1"],["voorbeeld-blad2.txt","vb2"],["voorbeeld-blad2-met-doodle-rij.txt","vb3"],["zuyd-logo.png","logo"],["LEESMIJ.md","leesmij"]], gptMain:"bladGpt"}
+];
+const blobCache = new Map();
+function getBlob(id){
+  if (!blobCache.has(id)) blobCache.set(id, api("/skills/" + encodeURIComponent(id)).catch(e => { blobCache.delete(id); throw e; }));
+  return blobCache.get(id);
+}
+async function getText(id){ return new TextDecoder("utf-8").decode(await getBlob(id)); }
+function renderSkills(){
+  $("sgrid").innerHTML = SKILLS.map((k,i) => `<article class="scard">
+    <span class="slug">${k.slug}</span>
+    <h3>${k.name}</h3>
+    <p style="margin:0">${esc(k.what)}</p>
+    <div class="io"><div><small>Invoer</small>${esc(k.inp)}</div><div><small>Uitvoer</small>${esc(k.out)}</div></div>
+    <span class="flabel" style="font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)">Voorbeeldvraag</span>
+    <p class="prompt">${esc(k.prompt)}</p>
+    <div class="acts">
+      <button class="btn" type="button" data-dl="claude" data-i="${i}">Download voor Claude <span class="ar">→</span></button>
+      <button class="btn dark" type="button" data-dl="gpt" data-i="${i}">Download voor ChatGPT</button>
+      <button class="btn ghost" type="button" data-copy="${i}">Kopieer instructies</button>
+      <button class="linkbtn" type="button" data-read="${i}">Lees de skill</button>
+    </div>
+  </article>`).join("");
+  $("sgrid").querySelectorAll("[data-dl]").forEach(b => b.onclick = () => downloadSkill(SKILLS[+b.dataset.i], b.dataset.dl, b));
+  $("sgrid").querySelectorAll("[data-copy]").forEach(b => b.onclick = async () => {
+    const k = SKILLS[+b.dataset.copy];
+    try { const t = await getText(A[k.gptMain]); await navigator.clipboard.writeText(t); toast("Instructies gekopieerd"); }
+    catch(e){ toast("Kopiëren lukt hier niet. Gebruik Lees de skill."); }
+  });
+  $("sgrid").querySelectorAll("[data-read]").forEach(b => b.onclick = () => readSkill(SKILLS[+b.dataset.read]));
+}
+async function downloadSkill(k, kind, btn){
+  if (!downloads){ toast("Downloaden kan in deze weergave niet"); return; }
+  if (!window.JSZip){ toast("Het inpakken lukt nu niet"); return; }
+  const old = btn.innerHTML; btn.disabled = true; btn.textContent = "Inpakken…";
+  try {
+    const zip = new JSZip();
+    const root = kind === "claude" ? k.slug : k.slug + "-chatgpt";
+    const list = kind === "claude" ? k.claude : k.gpt;
+    for (const [path, key] of list){ zip.file(root + "/" + path, await getBlob(A[key])); }
+    const blob = await zip.generateAsync({type:"blob"});
+    await downloads.save({filename: root + ".zip", data: blob});
+  } catch(e){
+    if (!(e && e.code === "declined")) toast("Downloaden is mislukt");
+  } finally { btn.disabled = false; btn.innerHTML = old; }
+}
+async function readSkill(k){
+  $("crumb").textContent = "Skill · " + k.slug;
+  $("dbody").innerHTML = `<div class="form" style="max-width:none"><h2>${esc(k.name)}</h2><p class="hint">De volledige instructies van de skill, zoals Claude ze leest.</p><pre class="mdview" id="mdv">Laden…</pre></div>`;
+  if (!$("drawer").classList.contains("open")) openDrawer();
+  try { $("mdv").textContent = await getText(A[k.claude[0][1]]); } catch(e){ $("mdv").textContent = "De skill kon niet worden geladen."; }
+}
+let skillsFocus = null;
+function openSkills(){ if (!canEdit) return; skillsFocus = document.activeElement; $("skillsModal").classList.add("open"); $("skillsModal").scrollTop = 0; document.body.style.overflow = "hidden"; setTimeout(() => $("skillsX").focus(), 30); }
+function closeSkills(){ $("skillsModal").classList.remove("open"); document.body.style.overflow = ""; if (skillsFocus && skillsFocus.focus) skillsFocus.focus(); }
+$("skillsX").onclick = closeSkills;
+$("skillsModal").onclick = e => { if (e.target === $("skillsModal")) closeSkills(); };
+document.querySelectorAll("[data-go]").forEach(b => b.onclick = () => {
+  if (b.dataset.go === "skills") openSkills(); else { closeSkills(); window.scrollTo({top:0, behavior:"smooth"}); }
+});
+renderSkills();
+
+/* ---------- data ---------- */
+(async function init(){
+  render();
+  let listeners = [];
+  async function loadAll(){
+    const rows = await api("/cases");
+    const snap = { docs: rows.map(r => ({ id: r.id, data: () => r.data })), metadata: { fromCache: false } };
+    listeners.forEach(l => l(snap));
+  }
+  db = {
+    doc(path){ const id = path.split("/")[1]; return {
+      set: async d => { await api("/cases/" + encodeURIComponent(id), { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(d) }); await loadAll(); },
+      delete: async () => { await api("/cases/" + encodeURIComponent(id), { method: "DELETE" }); await loadAll(); }
+    }; },
+    collection(){ return { onSnapshot(next, err){ listeners.push(next); loadAll().catch(err); return () => {}; } }; }
+  };
+  assets = { upload: async f => {
+    if (f.size > 6*1024*1024) throw { code: "http", message: "De pdf is groter dan 6 MB" };
+    return api("/pdf", { method: "POST", headers: { "content-type": "application/pdf" }, body: f });
+  } };
+  downloads = { save: async ({filename, data}) => {
+    const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data]));
+    const a = document.createElement("a"); a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000); return { status: "saved" };
+  } };
+  realCanEdit = true;
+  $("asVisitor").hidden = false;
+  $("asVisitor").onclick = () => {
+    if (canEdit){ token = ""; try { sessionStorage.removeItem("cm-token"); } catch(e){} pwOk = false; setAdminView(false); toast("Uitgelogd"); }
+    else openPw();
+  };
+  setAdminView(true);
+  setInterval(() => { if (!document.hidden && !$("drawer").classList.contains("open")) loadAll().catch(() => {}); }, 60000);
+  const timer = setTimeout(() => { if (!cases.length) $("status").textContent = "De casussen zijn nog niet bereikbaar. Even geduld…"; }, 10000);
+  db.collection("cases").onSnapshot(snap => {
+    clearTimeout(timer);
+    cases = snap.docs.map(d => ({id:d.id, ...d.data()})).sort((a,b) => (a.order??999)-(b.order??999) || String(a.title).localeCompare(String(b.title)));
+    if (!cases.length) $("status").textContent = canEdit ? "" : "Er staan nog geen casussen in.";
+    render();
+    if (pendingOpen && cases.find(x => x.id === pendingOpen)){ const p = pendingOpen; pendingOpen = null; openCase(p); }
+  }, err => {
+    clearTimeout(timer);
+    $("status").hidden = false; $("status").textContent = "De casussen konden niet worden geladen.";
+  });
+})();
+setView(st.view);
+</script>
+</body>
+</html>
